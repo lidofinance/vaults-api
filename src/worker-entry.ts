@@ -8,14 +8,13 @@ import { logMaskedStartupConfig } from 'common/config/log-masked-envs';
 import { PrometheusService } from 'common/prometheus';
 import { redirectConsoleToLogger } from 'common/logger';
 import { registerSecretsRotationRestart } from 'common/shutdown';
-import { TRUST_PROXY } from 'http/common/throttler/trust-proxy';
 
 import { AppJobModule } from './app-job';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestFastifyApplication>(
     AppJobModule,
-    new FastifyAdapter({ forceCloseConnections: true, trustProxy: TRUST_PROXY }),
+    new FastifyAdapter({ forceCloseConnections: true, trustProxy: false }),
     {
       bufferLogs: true,
     },
