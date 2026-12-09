@@ -17,12 +17,13 @@ import { redirectConsoleToLogger } from 'common/logger';
 import { createSentryEventMasker } from 'common/sentry';
 import { registerSecretsRotationRestart } from 'common/shutdown';
 import { SWAGGER_URL } from 'http/common/swagger';
+import { TRUST_PROXY } from 'http/common/throttler/trust-proxy';
 import { swaggerCacheControlHook } from 'http/common/hooks';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestFastifyApplication>(
     AppModule,
-    new FastifyAdapter({ forceCloseConnections: true, trustProxy: true }),
+    new FastifyAdapter({ forceCloseConnections: true, trustProxy: TRUST_PROXY }),
     {
       bufferLogs: true,
     },
