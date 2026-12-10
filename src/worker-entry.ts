@@ -14,7 +14,7 @@ import { AppJobModule } from './app-job';
 async function bootstrap() {
   const app = await NestFactory.create<NestFastifyApplication>(
     AppJobModule,
-    new FastifyAdapter({ forceCloseConnections: true, trustProxy: true }),
+    new FastifyAdapter({ forceCloseConnections: true, trustProxy: false }),
     {
       bufferLogs: true,
     },
