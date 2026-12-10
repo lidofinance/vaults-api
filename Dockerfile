@@ -59,5 +59,5 @@ HEALTHCHECK --interval=60s --timeout=10s --retries=3 \
 # DHI runtime already runs as non-root (UID/GID 1000:1000)
 # Keep the full command overridable by Compose (worker: node dist/worker-entry.js).
 ENTRYPOINT []
-CMD ["node", "./dist/main-entry.js"]
+CMD ["node", "./dist/api-entry.js"]
 

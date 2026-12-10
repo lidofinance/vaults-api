@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 async function bootstrap(): Promise<void> {
   // Environment variables are loaded before running the entrypoint.
-  // Kubernetes: node --env-file=/vault/secrets/app ./dist/main-entry.js.
+  // Kubernetes: node --env-file=/vault/secrets/app ./dist/api-entry.js.
   // Run the existing migration script (including its PostgreSQL advisory lock)
   // in a separate process. Start the API only after it succeeds.
   const migration = spawn(process.execPath, [join(__dirname, 'db/run-migrations.js')], {
