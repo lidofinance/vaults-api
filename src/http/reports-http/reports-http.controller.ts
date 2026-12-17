@@ -55,7 +55,7 @@ export class ReportsHttpController {
   })
   @ApiResponse({
     status: HttpStatus.BAD_REQUEST,
-    description: 'cid must match /^[Qm][1-9A-HJ-NP-Za-km-z]{44,}$/ regular expression',
+    description: 'cid must be a valid IPFS CID',
     type: ErrorResponseType,
   })
   @ApiResponse({

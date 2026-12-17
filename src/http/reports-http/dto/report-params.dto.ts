@@ -1,7 +1,28 @@
-import { IsEthereumAddress, Matches } from 'class-validator';
+import { IsEthereumAddress, Validate, ValidatorConstraint, ValidatorConstraintInterface } from 'class-validator';
+import { CID } from 'multiformats/cid';
 import { ApiProperty } from '@nestjs/swagger';
 
 import { ToChecksumEthAddress } from 'http/common/decorators';
+
+@ValidatorConstraint({ name: 'isCID', async: false })
+class IsCIDConstraint implements ValidatorConstraintInterface {
+  validate(value: unknown): boolean {
+    if (typeof value !== 'string' || value.length > 256) {
+      return false;
+    }
+
+    try {
+      CID.parse(value);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  defaultMessage(): string {
+    return 'cid must be a valid IPFS CID';
+  }
+}
 
 export class ReportByVaultParamsDto {
   @ApiProperty({
@@ -24,7 +45,7 @@ export class ReportByCidAndVaultParamsDto {
     example: 'QmfVbCvPxvZsfuSH1dNbtpbs6XLWszQ6nZ9EkujvLjNDco',
     description: 'IPFS CID',
   })
-  @Matches(/^[Qm][1-9A-HJ-NP-Za-km-z]{44,}$/)
+  @Validate(IsCIDConstraint)
   cid: string;
 
   @ApiProperty({

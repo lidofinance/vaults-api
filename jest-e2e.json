@@ -3,9 +3,14 @@
   "rootDir": ".",
   "modulePaths": ["<rootDir>/src"],
   "testEnvironment": "node",
+  "testEnvironmentOptions": {
+    "customExportConditions": ["node", "node-addons", "module-sync"]
+  },
+  "transformIgnorePatterns": ["node_modules/(?!multiformats/)"],
   "testRegex": ".e2e-spec.ts$",
   "transform": {
-    "^.+\\.(t|j)s$": "ts-jest"
+    "^.+\\.ts$": "ts-jest",
+    "^.+\\.js$": ["ts-jest", { "isolatedModules": true, "tsconfig": { "allowJs": true } }]
   },
   "collectCoverageFrom": [
     "src/http/**/*.controller.ts",
