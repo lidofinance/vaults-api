@@ -1,6 +1,11 @@
 import request from 'supertest';
 import { INestApplication, HttpStatus } from '@nestjs/common';
-import { bootstrapTestApp, closeTestApp, accountAddress } from './vaults-http.controller.e2e-setup';
+import {
+  bootstrapTestApp,
+  closeTestApp,
+  accountAddress,
+  disconnectedVaultWithoutState,
+} from './vaults-http.controller.e2e-setup';
 import { vaultExample } from '../example';
 
 describe('VaultsHttpController (e2e) - getVaultByAddress', () => {
@@ -49,5 +54,25 @@ describe('VaultsHttpController (e2e) - getVaultByAddress', () => {
 
     expect(vaultDbServiceMock.getVaultData).toHaveBeenCalledTimes(1);
     expect(vaultDbServiceMock.getVaultData).toHaveBeenCalledWith(accountAddress);
+  });
+
+  it(`${HttpStatus.OK}: returns a disconnected vault with historical state`, async () => {
+    const vault = { ...vaultExample, isDisconnected: true };
+    vaultDbServiceMock.getVaultData.mockResolvedValue(vault);
+
+    const resp = await request(app.getHttpServer()).get(`/v1/vaults/${accountAddress}`);
+
+    expect(resp.status).toBe(HttpStatus.OK);
+    expect(resp.body).toEqual(vault);
+  });
+
+  it(`${HttpStatus.OK}: returns a disconnected vault without state, preserving report metrics`, async () => {
+    vaultDbServiceMock.getVaultData.mockResolvedValue(disconnectedVaultWithoutState);
+
+    const resp = await request(app.getHttpServer()).get(`/v1/vaults/${disconnectedVaultWithoutState.address}`);
+
+    expect(resp.status).toBe(HttpStatus.OK);
+    expect(resp.body).toEqual(disconnectedVaultWithoutState);
+    expect(vaultDbServiceMock.getVaultData).toHaveBeenCalledWith(disconnectedVaultWithoutState.address);
   });
 });

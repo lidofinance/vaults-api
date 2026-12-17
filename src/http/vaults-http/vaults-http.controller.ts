@@ -97,11 +97,13 @@ export class VaultsHttpController {
     description:
       'Account address to filter vaults by. ' +
       'If address is provided without role, vaults are matched by effective owner or active dashboard owner. ' +
-      'Filtering by address also returns disconnected vaults; the unfiltered list contains connected vaults only.',
+      'Filtering by address also returns disconnected vaults, including those without a state snapshot; ' +
+      'the unfiltered list contains connected vaults only.',
   })
   @ApiResponse({
     status: HttpStatus.OK,
-    description: 'Vaults list with latest state',
+    description:
+      'Vaults list with latest state. State fields are null for disconnected vaults without a stored snapshot.',
     schema: {
       example: vaultsExample,
     },
@@ -157,7 +159,9 @@ export class VaultsHttpController {
     description:
       'Vault data with last report data. Disconnected vaults are returned too, flagged with ' +
       '"isDisconnected": true. Their state is the snapshot taken when they left the protocol and is ' +
-      'never refreshed again — by design, since Lido accounting stops at disconnection. Read ' +
+      'never refreshed again — by design, since Lido accounting stops at disconnection. If no state snapshot ' +
+      'is stored (for example after indexing historical reports from scratch), all state fields are null; ' +
+      'available report data and metrics are still returned. Read ' +
       '"updatedAt"/"blockNumber" for how old the snapshot is; "isReportFresh" is frozen at its last ' +
       'value and carries no meaning for such a vault. Anything that must be current (the balance ' +
       'above all) has to be read from the vault contract.',
