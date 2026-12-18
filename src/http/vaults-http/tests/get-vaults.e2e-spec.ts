@@ -2,7 +2,12 @@ import request from 'supertest';
 import { INestApplication, HttpStatus } from '@nestjs/common';
 import { SortFieldsEnum, DirectionEnum } from 'db/vault-db/enums';
 import { vaultsExample } from '../example';
-import { bootstrapTestApp, closeTestApp, accountAddress } from './vaults-http.controller.e2e-setup';
+import {
+  bootstrapTestApp,
+  closeTestApp,
+  accountAddress,
+  disconnectedVaultWithoutState,
+} from './vaults-http.controller.e2e-setup';
 
 const nextUpdateAtMock = '2026-01-01T11:22:33.000Z';
 const expectedNextUpdateAt = '2026-01-01T12:00:00.000Z';
@@ -115,6 +120,27 @@ describe('VaultsHttpController (e2e) - getVaultsByRoleAndAddress', () => {
       DirectionEnum.DESC,
       accountAddress,
       role,
+    );
+  });
+
+  it(`${HttpStatus.OK}: includes a disconnected vault without state in a personal list`, async () => {
+    vaultDbServiceMock.getVaultsWithRoleAndSortingAndReportData.mockResolvedValue({
+      lastReportMeta: vaultsExample.lastReportMeta,
+      totalVaults: 1,
+      vaults: [disconnectedVaultWithoutState],
+    });
+
+    const resp = await request(app.getHttpServer()).get('/v1/vaults').query({ address: accountAddress });
+
+    expect(resp.status).toBe(HttpStatus.OK);
+    expect(resp.body.total).toBe(1);
+    expect(resp.body.data).toEqual([disconnectedVaultWithoutState]);
+    expect(vaultDbServiceMock.getVaultsWithRoleAndSortingAndReportData).toHaveBeenCalledWith(
+      10,
+      0,
+      SortFieldsEnum.totalValue,
+      DirectionEnum.DESC,
+      accountAddress,
     );
   });
 });

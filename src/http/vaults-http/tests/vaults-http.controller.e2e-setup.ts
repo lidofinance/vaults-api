@@ -1,5 +1,5 @@
 import { Test } from '@nestjs/testing';
-import {BadRequestException, INestApplication, ValidationPipe, VersioningType} from '@nestjs/common';
+import { BadRequestException, INestApplication, ValidationPipe, VersioningType } from '@nestjs/common';
 import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify';
 import { LOGGER_PROVIDER } from '@lido-nestjs/logger';
 
@@ -12,9 +12,35 @@ import { ConfigService } from 'common/config';
 import { VaultDbService } from 'db/vault-db/vault-db.service';
 
 import { VaultsHttpController } from '../vaults-http.controller';
+import { vaultExample } from '../example';
 
 export const vaultAddress = '0x' + '1'.repeat(40);
 export const accountAddress = '0x' + '2'.repeat(40);
+
+// A historical vault restored from reports, without any vault_states row.
+export const disconnectedVaultWithoutState = {
+  ...vaultExample,
+  address: '0x483F347e3A986e3D85952B8F1dF84698BDeD28F8',
+  isDisconnected: true,
+  totalValue: null,
+  liabilityStETH: null,
+  liabilityShares: null,
+  healthFactor: null,
+  shareLimit: null,
+  reserveRatioBP: null,
+  forcedRebalanceThresholdBP: null,
+  infraFeeBP: null,
+  liquidityFeeBP: null,
+  reservationFeeBP: null,
+  nodeOperatorFeeRate: null,
+  updatedAt: null,
+  blockNumber: null,
+  isReportFresh: null,
+  isQuarantineActive: null,
+  quarantinePendingTotalValueIncrease: null,
+  quarantineStartTimestamp: null,
+  quarantineEndTimestamp: null,
+};
 
 export async function bootstrapTestApp() {
   const loggerMock = {
