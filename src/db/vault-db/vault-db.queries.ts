@@ -3,7 +3,7 @@ import { EntityManager, SelectQueryBuilder } from 'typeorm';
 import { ReportEntity, ReportLeafEntity } from 'db/report-db/entities';
 import { DASHBOARD_OWNER_ROLE, LABEL_TO_ROLE } from 'vault/vault.constants';
 
-import { VaultStateEntity, VaultMemberEntity, VaultReportStatEntity } from './entities';
+import { VaultEntity, VaultStateEntity, VaultMemberEntity, VaultReportStatEntity } from './entities';
 import {
   VAULT_APR_SMA_DAYS,
   SECONDS_PER_DAY,
@@ -26,10 +26,16 @@ export function buildVaultsBaseQuery(manager: EntityManager, opts: VaultsBaseQue
     throw new BadRequestException(`Unsupported role: ${memberRole}`);
   }
 
-  const qb = manager.getRepository(VaultStateEntity).createQueryBuilder('state').innerJoin('state.vault', 'vault');
+  // Historical disconnected vaults may be restored from reports without a state snapshot.
+  // Connected vaults still require a snapshot, as before.
+  const qb = manager
+    .getRepository(VaultEntity)
+    .createQueryBuilder('vault')
+    .leftJoin(VaultStateEntity, 'state', 'state.vault_id = vault.id')
+    .where('(vault.is_disconnected = true OR state.id IS NOT NULL)');
 
   if (!includeDisconnected) {
-    qb.where('vault.is_disconnected = false');
+    qb.andWhere('vault.is_disconnected = false');
   }
 
   if (vaultAddress) {
