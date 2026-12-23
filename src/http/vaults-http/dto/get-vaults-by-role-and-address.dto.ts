@@ -25,6 +25,7 @@ export class GetVaultsByRoleAndAddressQueryDto {
   @Type(() => Number)
   @IsInt()
   @Min(0)
+  @Max(Number.MAX_SAFE_INTEGER)
   offset: number = offsetQueryDefault;
 
   @IsOptional()
