@@ -143,4 +143,14 @@ describe('VaultsHttpController (e2e) - getVaultsByRoleAndAddress', () => {
       accountAddress,
     );
   });
+
+  it.each(['9007199254740992', '10000000000000000000'])(
+    `${HttpStatus.BAD_REQUEST}: offset out of range (%s)`,
+    async (offset) => {
+      const resp = await request(app.getHttpServer()).get('/v1/vaults').query({ offset });
+
+      expect(resp.status).toBe(HttpStatus.BAD_REQUEST);
+      expect(vaultDbServiceMock.getVaultsWithRoleAndSortingAndReportData).not.toHaveBeenCalled();
+    },
+  );
 });
